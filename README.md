@@ -1,9 +1,14 @@
 # Smart Tunnel Pro v0.25.0 — HTML technical fixes
 
-Persian RTL Android WebView UI, Kotlin `VpnService` bridge, and sing-box `libbox` integration. The latest source update is v0.25.0; the APK must be rebuilt by CI before it can be called the matching v0.25.0 release. The published APK is **debug-signed**; it is not a Play Store production-signed build.
+> **Release status:** The source documentation describes v0.25.0, but the latest APK previously published in this repository was v0.24.7. Do not label or distribute an APK as v0.25.0 until a fresh CI build for the current source succeeds and the resulting artifact is verified. The APKs described here are debug-signed, not Play Store production-signed.
 
-- **Latest previously published APK:** v0.24.7 (not yet rebuilt for v0.25.0)
-- **Build and test run:** [GitHub Actions #17](https://github.com/arashrajabifar1-tech/SmartTunnelpro/actions/workflows/build-from-source-zip.yml)
+Persian RTL Android WebView UI, Kotlin `VpnService` bridge, and sing-box `libbox` integration.
+
+## Current source and build status
+
+- **Source version:** v0.25.0.
+- **Latest previously published APK:** v0.24.7 (not yet rebuilt for v0.25.0 at the time of this documentation).
+- **Build and test run:** [GitHub Actions #17](https://github.com/arashrajabifar1-tech/SmartTunnelpro/actions/workflows/build-from-source-zip.yml).
 - **Integrity:** the published APK's SHA-256 digest is recorded on the release asset and matches the successful build log.
 - **Native Bridge receiver fix (v0.25.0):** `nativeCall()` now invokes methods directly on the injected Android WebView object instead of extracting a detached method; CI includes a Node.js regression test and verifies browser-only mode fails closed.
 - **Native failover UI:** validates candidate configs with `validateConfig()`, requests the candidate via `requestVpn()`, and accepts health only after the existing Native async `testThroughTunnel()` reports HTTPS HTTP 204 from `www.gstatic.com/generate_204`. A physical-device connection test still requires a valid server profile.
