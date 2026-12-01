@@ -26,8 +26,12 @@ Smart Tunnel Pro is an Android VPN client with a Persian right-to-left interface
 
 **Current canonical HTML in this repository:** `SmartTunnelPro-v0.25.0.html`  
 **Source version declared by that HTML:** `0.25.0`  
-**Latest previously documented APK:** `0.24.7` (debug-signed)  
+**Latest published APK verified in GitHub Releases:** `0.24.9` (ARM64, debug-signed; built by Actions run [#36](https://github.com/arashrajabifar1-tech/SmartTunnelpro/actions/runs/41344530365)).  
 **Next staged source import:** `0.25.1` — not released until the new import workflow completes successfully.
+
+## Latest available APK
+
+The latest published release asset currently visible is [Smart Tunnel Pro v0.24.9 (ARM64)](https://github.com/arashrajabifar1-tech/SmartTunnelpro/releases/tag/v0.24.9). Its APK is debug-signed and requires a valid user-owned server profile for real tunnelling. The release includes a SHA-256 checksum file. This is a test build, not a Play Store production-signed package.
 
 ## Important release distinction
 
