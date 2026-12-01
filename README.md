@@ -24,7 +24,7 @@
 
 Smart Tunnel Pro is an Android VPN client with a Persian right-to-left interface, a native Android `VpnService` bridge and sing-box `libbox` integration. It includes profile handling, connection controls, diagnostics and bounded tunnel-aware checks.
 
-**Current canonical HTML in this repository:** `SmartTunnelPro-v0.25.0.html`  
+**Legacy standalone HTML snapshot:** `SmartTunnelPro-v0.25.0.html` (retained for reference; the Android source ZIP has its own WebView entry point under `app/src/main/assets/`).  
 **Source version declared by that HTML:** `0.25.0`  
 **Latest published APK verified in GitHub Releases:** `0.24.9` (ARM64, debug-signed; built by Actions run [#36](https://github.com/arashrajabifar1-tech/SmartTunnelpro/actions/runs/41344530365)).  
 **Next staged source import:** `0.25.1` — not released until the new import workflow completes successfully.
