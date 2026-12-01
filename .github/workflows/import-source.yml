@@ -1,0 +1,93 @@
+name: Import Smart Tunnel v0.25.1 source and build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - SmartTunnelAndroid-0.25.1-source.zip
+
+permissions:
+  contents: write
+
+jobs:
+  import-test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: true
+
+      - name: Verify and extract the uploaded source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s SmartTunnelAndroid-0.25.1-source.zip
+          unzip -t SmartTunnelAndroid-0.25.1-source.zip
+          unzip -q SmartTunnelAndroid-0.25.1-source.zip
+          test -d SmartTunnelAndroid-0.25.1
+          test -f SmartTunnelAndroid-0.25.1/app/src/main/assets/index.html
+          cp -a SmartTunnelAndroid-0.25.1/. .
+          rm -rf SmartTunnelAndroid-0.25.1
+          rm -f SmartTunnelAndroid-0.25.1-source.zip
+          rm -f .github/workflows/import-source.yml
+
+      - name: Commit clean source tree (archive removed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace repository with Smart Tunnel Pro v0.25.1 Android source"
+          git push
+
+      - name: Validate project
+        run: python3 scripts/validate_project.py
+
+      - name: Install browser regression dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run browser regression suite
+        run: python3 tests/browser_smoke_test.py
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+          cache-provider: basic
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Build debug and release outputs
+        run: gradle --no-daemon clean assembleDebug assembleRelease bundleRelease --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartTunnel-v0.25.1-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartTunnel-v0.25.1-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartTunnel-v0.25.1-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+          retention-days: 14
