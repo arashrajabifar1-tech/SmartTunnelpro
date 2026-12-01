@@ -172,7 +172,9 @@ jobs:
             --exclude='/README.md' \
             --exclude='/CONTRIBUTING.md' \
             --exclude='/SECURITY.md' \
+            --exclude='/SmartTunnelPro-v0.25.0.html' \
             --exclude='/.github/workflows/import-source.yml' \
+            --exclude='/.github/workflows/build-from-source-zip.yml' \
             "$SOURCE_DIR/" "$GITHUB_WORKSPACE/"
           rm -f "$GITHUB_WORKSPACE/SmartTunnelAndroid-0.25.1-source.zip"
           cd "$GITHUB_WORKSPACE"
