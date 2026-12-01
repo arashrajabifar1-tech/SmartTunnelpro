@@ -68,3 +68,7 @@ This environment has no installed Gradle or Android SDK, so the APK was not comp
 ## License / dependency
 
 The project includes the existing license notices. The `libbox` dependency is pinned in Gradle; observe its GPL-3.0 license obligations in any public distribution.
+
+## Staged v0.25.1 source import
+
+The v0.25.1 Android source-import workflow is now consolidated in this repository at `.github/workflows/import-source.yml`. It triggers only after `SmartTunnelAndroid-0.25.1-source.zip` is committed to the `main` branch. The archive has not yet been imported or built here, so v0.25.1 must not be treated as released until the workflow succeeds and the APK/AAB artifacts are verified.
