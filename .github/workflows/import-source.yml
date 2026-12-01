@@ -1,4 +1,4 @@
-name: Import Smart Tunnel v0.25.1 source and build
+name: Import and verify Smart Tunnel v0.25.1 source
 
 on:
   push:
@@ -9,85 +9,177 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: smart-tunnel-v0251-import
+  cancel-in-progress: false
+
 jobs:
-  import-test-build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
+  verify-build-import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out repository
+        uses: actions/checkout@v5
         with:
           persist-credentials: true
 
-      - name: Verify and extract the uploaded source archive
+      - name: Safely extract source archive into a temporary directory
         shell: bash
         run: |
           set -euo pipefail
-          test -s SmartTunnelAndroid-0.25.1-source.zip
-          unzip -t SmartTunnelAndroid-0.25.1-source.zip
-          unzip -q SmartTunnelAndroid-0.25.1-source.zip
-          test -d SmartTunnelAndroid-0.25.1
-          test -f SmartTunnelAndroid-0.25.1/app/src/main/assets/index.html
-          cp -a SmartTunnelAndroid-0.25.1/. .
-          rm -rf SmartTunnelAndroid-0.25.1
-          rm -f SmartTunnelAndroid-0.25.1-source.zip
-          rm -f .github/workflows/import-source.yml
+          ARCHIVE="$GITHUB_WORKSPACE/SmartTunnelAndroid-0.25.1-source.zip"
+          SOURCE_DIR="$RUNNER_TEMP/SmartTunnelAndroid-0.25.1"
+          test -s "$ARCHIVE"
+          python3 - "$ARCHIVE" "$SOURCE_DIR" <<'PY'
+          import os, stat, sys, zipfile
+          from pathlib import PurePosixPath
+          archive_path, target = sys.argv[1], sys.argv[2]
+          if os.path.exists(target):
+              raise SystemExit("Temporary source directory already exists")
+          os.makedirs(target, exist_ok=True)
+          with zipfile.ZipFile(archive_path) as z:
+              members = z.infolist()
+              if not members or z.testzip() is not None:
+                  raise SystemExit("Source ZIP is empty or failed CRC validation")
+              seen = set()
+              for item in members:
+                  name = item.filename
+                  path = PurePosixPath(name)
+                  if not name or path.is_absolute() or ".." in path.parts or "\\" in name:
+                      raise SystemExit(f"Unsafe archive path: {name!r}")
+                  if name in seen:
+                      raise SystemExit(f"Duplicate archive entry: {name!r}")
+                  seen.add(name)
+                  mode = (item.external_attr >> 16) & 0o170000
+                  if mode == stat.S_IFLNK:
+                      raise SystemExit(f"Symlink is not allowed in source archive: {name!r}")
+                  clean = [part for part in path.parts if part not in ("", ".")]
+                  if not clean or clean[0] != "SmartTunnelAndroid-0.25.1":
+                      raise SystemExit(f"Unexpected top-level archive path: {name!r}")
+                  destination = os.path.realpath(os.path.join(target, *clean[1:]))
+                  root = os.path.realpath(target) + os.sep
+                  if clean[1:] and not destination.startswith(root):
+                      raise SystemExit(f"Archive entry escapes target: {name!r}")
+                  if item.is_dir():
+                      os.makedirs(destination, exist_ok=True)
+                      continue
+                  os.makedirs(os.path.dirname(destination), exist_ok=True)
+                  with z.open(item) as src, open(destination, "wb") as dst:
+                      while True:
+                          chunk = src.read(1024 * 1024)
+                          if not chunk:
+                              break
+                          dst.write(chunk)
+          required = [
+              "app/src/main/assets/index.html",
+              "scripts/validate_project.py",
+              "tests/browser_smoke_test.py"
+          ]
+          for rel in required:
+              if not os.path.isfile(os.path.join(target, rel)):
+                  raise SystemExit(f"Required source file is missing: {rel}")
+          print("Source archive passed path, symlink, duplicate-entry and CRC checks.")
+          PY
+          echo "SOURCE_DIR=$SOURCE_DIR" >> "$GITHUB_ENV"
 
-      - name: Commit clean source tree (archive removed)
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Validate source and project contracts
+        working-directory: ${{ runner.temp }}/SmartTunnelAndroid-0.25.1
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Replace repository with Smart Tunnel Pro v0.25.1 Android source"
-          git push
+          set -euo pipefail
+          python3 -m py_compile scripts/*.py tests/*.py
+          python3 scripts/validate_project.py
 
-      - name: Validate project
-        run: python3 scripts/validate_project.py
-
-      - name: Install browser regression dependencies
+      - name: Install Chromium test dependencies
+        working-directory: ${{ runner.temp }}/SmartTunnelAndroid-0.25.1
         run: |
+          set -euo pipefail
           python3 -m pip install --disable-pip-version-check playwright
           python3 -m playwright install --with-deps chromium
 
       - name: Run browser regression suite
+        working-directory: ${{ runner.temp }}/SmartTunnelAndroid-0.25.1
         run: python3 tests/browser_smoke_test.py
 
-      - uses: actions/setup-java@v5
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.13'
+          gradle-version: "8.13"
           cache-provider: basic
 
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK, NDK and CMake
         run: |
+          set -euo pipefail
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
-      - name: Build debug and release outputs
-        run: gradle --no-daemon clean assembleDebug assembleRelease bundleRelease --stacktrace
+      - name: Build debug APK from staged source
+        working-directory: ${{ runner.temp }}/SmartTunnelAndroid-0.25.1
+        run: gradle --no-daemon clean assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Verify APK ZIP integrity and calculate checksum
+        working-directory: ${{ runner.temp }}/SmartTunnelAndroid-0.25.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          path = sys.argv[1]
+          with zipfile.ZipFile(path) as apk:
+              bad = apk.testzip()
+              if bad:
+                  raise SystemExit(f"APK archive integrity failed at {bad}")
+              names = apk.namelist()
+              if "AndroidManifest.xml" not in names:
+                  raise SystemExit("APK does not contain AndroidManifest.xml")
+          print("APK ZIP integrity and manifest-entry checks passed.")
+          PY
+          sha256sum "$APK" | tee app-debug.apk.sha256
+
+      - name: Upload verified debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: SmartTunnel-v0.25.1-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            ${{ runner.temp }}/SmartTunnelAndroid-0.25.1/app/build/outputs/apk/debug/app-debug.apk
+            ${{ runner.temp }}/SmartTunnelAndroid-0.25.1/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SmartTunnel-v0.25.1-release-apk
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
-          retention-days: 14
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SmartTunnel-v0.25.1-aab
-          path: app/build/outputs/bundle/release/*.aab
-          if-no-files-found: warn
-          retention-days: 14
+      - name: Replace main with the tested source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -a --delete \
+            --exclude='/.git/' \
+            --exclude='/.github/workflows/import-source.yml' \
+            "$SOURCE_DIR/" "$GITHUB_WORKSPACE/"
+          rm -f "$GITHUB_WORKSPACE/SmartTunnelAndroid-0.25.1-source.zip"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "The tested source tree already matches main."
+            exit 0
+          fi
+          git commit -m "Import verified Smart Tunnel Pro v0.25.1 source"
+          git push origin HEAD:main
