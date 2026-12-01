@@ -170,6 +170,8 @@ jobs:
           rsync -a --delete \
             --exclude='/.git/' \
             --exclude='/README.md' \
+            --exclude='/CONTRIBUTING.md' \
+            --exclude='/SECURITY.md' \
             --exclude='/.github/workflows/import-source.yml' \
             "$SOURCE_DIR/" "$GITHUB_WORKSPACE/"
           rm -f "$GITHUB_WORKSPACE/SmartTunnelAndroid-0.25.1-source.zip"
