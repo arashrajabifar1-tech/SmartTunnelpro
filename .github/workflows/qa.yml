@@ -1,0 +1,48 @@
+name: Smart Tunnel Pro HTML and bridge checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'SmartTunnelPro-v0.25.0.html'
+      - 'scripts/**'
+      - '.github/workflows/qa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'SmartTunnelPro-v0.25.0.html'
+      - 'scripts/**'
+      - '.github/workflows/qa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-tunnel-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standalone-regression:
+    name: Validate standalone HTML and native bridge contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Validate native bridge invocation contract
+        run: node scripts/test_native_bridge_invocation.cjs SmartTunnelPro-v0.25.0.html
+
+      - name: Validate semantic version comparison
+        run: node scripts/test_semver_target_validation.cjs SmartTunnelPro-v0.25.0.html
+
+      - name: Confirm versioned HTML artifact exists
+        run: test -s SmartTunnelPro-v0.25.0.html
