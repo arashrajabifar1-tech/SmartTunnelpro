@@ -11,3 +11,11 @@ updates:
     labels:
       - dependencies
       - automation
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - major
+          - minor
+          - patch
