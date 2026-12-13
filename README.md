@@ -81,14 +81,11 @@ Debug builds are for testing and are not Play Store production-signed releases. 
 | `.github/workflows/build-from-source-zip.yml` | Legacy v0.22 compatibility builder (manual-only) |
 | `SmartTunnelAndroid-0.22.0-source-4.zip` | Historical source archive used by the legacy workflow |
 
-## Repository license status
+## License and attribution
 
-The repository does not currently declare one license covering all original project files. Do not assume that public visibility grants permission to reuse or redistribute the complete application. Review every upstream dependency and preserve its license notices; sing-box/libbox carries GPL-3.0 obligations described below.
+Original project source code and documentation authored by the repository owner are released under **GNU GPL-3.0-only**. Commercial use, modification and redistribution are permitted subject to GPL-3.0 obligations, including applicable source-code and license-notice requirements.
 
-## License and dependencies
-
-The project uses sing-box/libbox components with license obligations, including GPL-3.0 requirements noted in the source. Review all upstream notices and comply with the applicable license terms before redistribution. No claim is made here that every external asset or service is owned by this repository.
-
+The project integrates sing-box/libbox and other third-party components; their own licenses and notices remain in force. Artwork, binaries, APKs, private profiles, credentials, trademarks and the Tizandish brand are not automatically covered. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [NOTICE](NOTICE).
 ## فارسی
 
 Smart Tunnel Pro یک کلاینت VPN اندرویدی با رابط فارسی و راست‌به‌چپ است که از Android `VpnService` و هسته sing-box استفاده می‌کند.
