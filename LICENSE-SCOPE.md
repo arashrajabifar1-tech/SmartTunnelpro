@@ -14,6 +14,6 @@ Unless separately identified with an explicit license, artwork, icons, fonts, mu
 
 ## Attribution and contributions
 
-Preserve copyright and license notices. Do not claim authorship of the original project or present a modified fork as the official release. Contributors retain copyright in their original contributions; contributions submitted for inclusion are distributed under GPL-3.0-only unless a different written agreement is made. No copyright assignment is requested.
+Preserve copyright and license notices. For clear provenance, please label modified forks as modified and do not imply official endorsement. This is a brand and attribution clarification, not an additional restriction on the rights granted by the license. Contributors retain copyright in their original contributions; contributions submitted for inclusion are distributed under GPL-3.0-only unless a different written agreement is made. No copyright assignment is requested.
 
 This file clarifies license scope and is not legal advice. It does not create rights in materials the repository owner does not own.
