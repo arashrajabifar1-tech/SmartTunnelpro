@@ -87,7 +87,7 @@ The repository does not currently declare one license covering all original proj
 
 ## License and dependencies
 
-The project uses sing-box/libbox components with license obligations, including GPL-3.0 requirements noted in the source. Review all upstream notices and comply with the applicable license terms before redistribution. No claim is made here that every external asset or service is owned by this repository.
+This repository does not grant one blanket license for the complete application. The project integrates sing-box/libbox and other upstream components; preserve their notices and comply with the applicable GPL-3.0 and other license obligations. The file-by-file boundaries and redistribution precautions are documented in [LICENSING.md](LICENSING.md). Do not assume that the public repository or a source snapshot is automatically cleared for redistribution.
 
 ## فارسی
 
